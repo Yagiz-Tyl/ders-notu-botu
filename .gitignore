@@ -1,0 +1,12 @@
+# Gizli anahtarlar
+.env
+
+# Kullanıcı ve kredi verisi
+*.db
+*.db-journal
+
+# Python'un ve bilgisayarın ürettiği dosyalar
+.venv/
+__pycache__/
+.DS_Store
+.idea/
