@@ -50,6 +50,7 @@ async def main():
                 BotCommand(command="start", description="Botu başlat"),
                 BotCommand(command="kredi", description="Kalan kredini göster"),
                 BotCommand(command="gizlilik", description="Verilerin hakkında bilgi"),
+                BotCommand(command="sil", description="Kaydını sil"),
             ]
         )
 

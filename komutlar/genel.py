@@ -2,7 +2,13 @@
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import Message
+from aiogram.fsm.context import FSMContext
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
 import ayarlar
 import veritabani
@@ -42,7 +48,8 @@ async def start_komutu(mesaj: Message):
         "Diğer komutlar:\n"
         "/kredi - kalan kredini gösterir\n"
         "/iptal - gönderdiğin notu siler\n"
-        "/gizlilik - verilerin hakkında bilgi verir\n\n"
+        "/gizlilik - verilerin hakkında bilgi verir\n"
+        "/sil - kaydını ve kredilerini siler\n\n"
         "Bot 18 yaş ve üzeri içindir. Yapay zekâ hata yapabilir, "
         "önemli bilgileri kendi notundan kontrol et."
     )
@@ -79,6 +86,26 @@ async def gizlilik_komutu(mesaj: Message):
         "kötüye kullanım denetimi için 30 güne kadar tutabildiğini belirtiyor.\n"
         "Bu yüzden notunda ad, telefon, sağlık bilgisi gibi kişisel bilgiler "
         "varsa göndermeden önce çıkar.\n\n"
-        "Verini öğrenmek, düzelttirmek veya sildirmek için: "
+        "Kaydını hemen silmek için /sil yaz. Diğer sorular için: "
         f"{ayarlar.ILETISIM or 'bot sahibine yaz'}"
     )
+
+
+@router.message(Command("sil"))
+async def sil_komutu(mesaj: Message):
+    """Yanlışlıkla silmemek için önce onay ister."""
+    onay = InlineKeyboardButton(text="Evet, kaydımı sil", callback_data="kaydimi_sil")
+    await mesaj.answer(
+        "Kimlik numaran ve kalan kredilerin silinecek. Bu işlem geri alınamaz. "
+        "Emin misin? Vazgeçtiysen bir şey yapmana gerek yok.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[onay]]),
+    )
+
+
+@router.callback_query(F.data == "kaydimi_sil")
+async def sil_dugmesi(dugme: CallbackQuery, state: FSMContext):
+    """Veritabanındaki kaydı ve bellekteki notu siler."""
+    veritabani.kullanici_sil(dugme.from_user.id)
+    await state.clear()
+    await dugme.answer()
+    await dugme.message.edit_text("Kaydın silindi. Dönmek istersen /start yaz.")

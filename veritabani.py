@@ -83,3 +83,11 @@ def kredi_iade_et(kullanici_id):
             "UPDATE kullanicilar SET kredi = kredi + 1 WHERE kullanici_id = ?",
             (kullanici_id,),
         )
+
+
+def kullanici_sil(kullanici_id):
+    """Kullanıcının kaydını tamamen siler."""
+    with closing(baglan()) as baglanti, baglanti:
+        baglanti.execute(
+            "DELETE FROM kullanicilar WHERE kullanici_id = ?", (kullanici_id,)
+        )
