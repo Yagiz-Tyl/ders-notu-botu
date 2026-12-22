@@ -16,6 +16,7 @@ from aiogram.types import (
 from aiogram.utils.chat_action import ChatActionSender
 
 import ayarlar
+import dosya_okuyucu
 import ozetleyici
 import sinirlar
 import veritabani
@@ -70,8 +71,10 @@ async def ozet_komutu(mesaj: Message, state: FSMContext):
     await state.clear()
     await state.set_state(OzetAdimi.not_bekleniyor)
     await mesaj.answer(
-        "Notunu buraya yapıştır. Uzunsa birkaç mesajda gönderebilirsin.\n\n"
-        f"Sınır: {ayarlar.MAKS_KARAKTER} karakter.\n\n"
+        "Notunu buraya yapıştır ya da PDF / .txt dosyası gönder. "
+        "Uzunsa birkaç mesajda gönderebilirsin.\n\n"
+        f"Sınır: {ayarlar.MAKS_KARAKTER} karakter, dosya başına "
+        f"{ayarlar.MAKS_DOSYA_MB} MB.\n\n"
         "🔒 Notun, özetlenmesi için yurt dışındaki OpenAI'a gönderilir ve bizde "
         "saklanmaz. Kişisel bilgi içeren not gönderme. Ayrıntı: /gizlilik\n"
         "Vazgeçersen: /iptal"
@@ -89,6 +92,31 @@ async def iptal_komutu(mesaj: Message, state: FSMContext):
 async def metin_geldi(mesaj: Message, state: FSMContext):
     """Kullanıcının yapıştırdığı metni nota ekler."""
     await nota_ekle(mesaj, state, mesaj.text)
+
+
+@router.message(OzetAdimi.not_bekleniyor, F.document)
+async def dosya_geldi(mesaj: Message, state: FSMContext, bot: Bot):
+    """PDF ya da .txt dosyasını belleğe indirir ve metnini nota ekler."""
+    dosya = mesaj.document
+    maks_bayt = ayarlar.MAKS_DOSYA_MB * 1024 * 1024
+
+    # Boyutu indirmeden önce kontrol ediyoruz.
+    if dosya.file_size is None or dosya.file_size > maks_bayt:
+        await mesaj.answer(f"Dosya en fazla {ayarlar.MAKS_DOSYA_MB} MB olabilir.")
+        return
+
+    try:
+        async with ChatActionSender.typing(bot=bot, chat_id=mesaj.chat.id):
+            # Hedef dosya yolu vermediğimiz için diske değil belleğe iner.
+            icerik = await bot.download(dosya)
+            metin = await dosya_okuyucu.metne_cevir(dosya.file_name, icerik.read())
+    except dosya_okuyucu.DosyaHatasi as hata:
+        await mesaj.answer(str(hata))
+        return
+
+    # Dosya okunurken kullanıcı /iptal yazmış olabilir.
+    if await state.get_state() == OzetAdimi.not_bekleniyor.state:
+        await nota_ekle(mesaj, state, metin)
 
 
 async def nota_ekle(mesaj, state, metin):
@@ -226,7 +254,10 @@ async def eski_dugme(dugme: CallbackQuery):
 
 @router.message(OzetAdimi.not_bekleniyor)
 async def okunamayan_mesaj(mesaj: Message):
-    await mesaj.answer("Bunu okuyamıyorum. Notunu metin olarak yapıştır ya da /iptal yaz.")
+    await mesaj.answer(
+        "Bunu okuyamıyorum. Metin yapıştır, PDF ya da .txt gönder. "
+        "Vazgeçtiysen /iptal yaz."
+    )
 
 
 @router.message(StateFilter(None))

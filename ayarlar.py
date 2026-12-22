@@ -49,6 +49,8 @@ CIKTI_FIYATI = 0.50
 # --- Not sınırları ---
 MIN_KARAKTER = 200
 MAKS_KARAKTER = sayi_oku("MAKS_KARAKTER", 60_000)
+MAKS_DOSYA_MB = sayi_oku("MAKS_DOSYA_MB", 5)
+MAKS_SAYFA = 200
 # Bundan uzun notlar bu boyda parçalara bölünür.
 PARCA_KARAKTER = 12_000
 
@@ -58,6 +60,8 @@ BOT_GUNLUK_SINIR = sayi_oku("BOT_GUNLUK_SINIR", 100)
 DAKIKALIK_MESAJ_SINIRI = 40
 
 # --- Süreler (saniye) ---
+# Bir PDF'i okumak bundan uzun sürerse vazgeçeriz.
+PDF_SURESI = 30
 # Uzun not art arda birkaç mesajla gelir. Son mesajdan sonra bu kadar bekleriz.
 PARCA_BEKLEME = 1.5
 # "Özetle" düğmesine basılmazsa not bu süre sonunda bellekten silinir.

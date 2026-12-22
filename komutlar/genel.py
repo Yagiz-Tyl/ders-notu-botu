@@ -37,7 +37,7 @@ async def start_komutu(mesaj: Message):
         "bir botum. Her başarılı özet 1 kredi harcar.\n\n"
         "Nasıl kullanılır?\n"
         "1. /ozet yaz\n"
-        "2. Notunu yapıştır\n"
+        "2. Notunu yapıştır ya da PDF / .txt dosyası gönder\n"
         "3. \"Özetle\" düğmesine bas\n\n"
         "Diğer komutlar:\n"
         "/kredi - kalan kredini gösterir\n"
