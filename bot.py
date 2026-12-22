@@ -3,15 +3,27 @@
 import asyncio
 import logging
 import sys
+import traceback
 
 from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramNetworkError, TelegramUnauthorizedError
-from aiogram.types import BotCommand
+from aiogram.types import BotCommand, ErrorEvent
 from aiogram.utils.token import TokenValidationError
 
 import ayarlar
 import veritabani
-from komutlar import genel
+from komutlar import genel, ozet
+
+
+async def beklenmeyen_hata(olay: ErrorEvent):
+    """Yakalanmamış hataları yazar.
+
+    Hata metni kullanıcının notunu içerebilir. Bu yüzden metni değil, sadece
+    hatanın türünü ve kodun neresinde olduğunu yazıyoruz.
+    """
+    hata = olay.exception
+    yer = traceback.extract_tb(hata.__traceback__)[-1]
+    logging.error("Hata: %s (%s:%s)", type(hata).__name__, yer.filename, yer.lineno)
 
 
 async def main():
@@ -21,12 +33,16 @@ async def main():
 
     # Dispatcher, gelen her mesajı doğru komut fonksiyonuna yönlendirir.
     dispatcher = Dispatcher()
-    dispatcher.include_router(genel.router)
+    # Sıra önemli: ozet.py'nin sonunda "diğer her şey" yakalayıcısı var.
+    dispatcher.include_routers(genel.router, ozet.router)
+    dispatcher.errors.register(beklenmeyen_hata)
 
     try:
         # Telegram'da "/" yazınca açılan komut menüsü.
         await bot.set_my_commands(
             [
+                BotCommand(command="ozet", description="Ders notu özetle"),
+                BotCommand(command="iptal", description="Gönderdiğin notu sil"),
                 BotCommand(command="start", description="Botu başlat"),
                 BotCommand(command="kredi", description="Kalan kredini göster"),
                 BotCommand(command="gizlilik", description="Verilerin hakkında bilgi"),
@@ -47,6 +63,9 @@ if __name__ == "__main__":
 
     if not ayarlar.BOT_TOKEN:
         sys.exit("BOT_TOKEN boş. .env dosyasını açıp BotFather'dan aldığın token'ı yaz.")
+
+    if not ayarlar.OPENAI_API_KEY:
+        print("Not: OPENAI_API_KEY boş, /ozet kapalı. Diğer komutlar çalışır.")
 
     try:
         asyncio.run(main())

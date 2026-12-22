@@ -61,3 +61,25 @@ def kredi_getir(kullanici_id):
             (kullanici_id,),
         ).fetchone()
     return satir[0] if satir else None
+
+
+def kredi_harca(kullanici_id):
+    """1 kredi düşer. Kredi yetmiyorsa hiçbir şey yapmaz ve False döner."""
+    with closing(baglan()) as baglanti, baglanti:
+        # Kontrol ve düşme tek SQL komutunda. İki istek aynı anda gelse bile
+        # son kredi iki kez harcanamaz.
+        sonuc = baglanti.execute(
+            "UPDATE kullanicilar SET kredi = kredi - 1 "
+            "WHERE kullanici_id = ? AND kredi > 0",
+            (kullanici_id,),
+        )
+        return sonuc.rowcount == 1
+
+
+def kredi_iade_et(kullanici_id):
+    """Özet başarısız olursa düşülen 1 krediyi geri verir."""
+    with closing(baglan()) as baglanti, baglanti:
+        baglanti.execute(
+            "UPDATE kullanicilar SET kredi = kredi + 1 WHERE kullanici_id = ?",
+            (kullanici_id,),
+        )

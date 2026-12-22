@@ -7,6 +7,11 @@ from aiogram.types import Message
 import ayarlar
 import veritabani
 
+KREDI_BITTI = (
+    "Ücretsiz kredilerin bitti. 🙏 Botu kullandığın için teşekkürler! "
+    "Şimdilik yeni kredi alma seçeneği yok."
+)
+
 # Router, birbiriyle ilgili komutları bir arada tutar. bot.py bunu bota ekler.
 router = Router()
 
@@ -28,12 +33,18 @@ async def start_komutu(mesaj: Message):
 
     await mesaj.answer(
         f"{karsilama}\n\n"
-        "Ben ders notlarını maddeler halinde özetleyen bir botum. "
-        "Her başarılı özet 1 kredi harcar.\n\n"
-        "Komutlar:\n"
+        "Ben ders notlarını maddeler halinde özetleyen, yapay zekâ kullanan "
+        "bir botum. Her başarılı özet 1 kredi harcar.\n\n"
+        "Nasıl kullanılır?\n"
+        "1. /ozet yaz\n"
+        "2. Notunu yapıştır\n"
+        "3. \"Özetle\" düğmesine bas\n\n"
+        "Diğer komutlar:\n"
         "/kredi - kalan kredini gösterir\n"
-        "/gizlilik - hangi bilgini neden tuttuğumuzu anlatır\n"
-        "/ozet - not özetler (çok yakında)"
+        "/iptal - gönderdiğin notu siler\n"
+        "/gizlilik - verilerin hakkında bilgi verir\n\n"
+        "Bot 18 yaş ve üzeri içindir. Yapay zekâ hata yapabilir, "
+        "önemli bilgileri kendi notundan kontrol et."
     )
 
 
@@ -45,23 +56,29 @@ async def kredi_komutu(mesaj: Message):
     if kredi is None:
         await mesaj.answer("Seni henüz tanımıyorum. Başlamak için /start yaz.")
     elif kredi == 0:
-        await mesaj.answer("Kredin bitmiş görünüyor. 🙏")
+        await mesaj.answer(KREDI_BITTI)
     else:
         await mesaj.answer(f"Kalan kredin: {kredi}")
 
 
 @router.message(Command("gizlilik"))
 async def gizlilik_komutu(mesaj: Message):
-    """Hangi verinin neden tutulduğunu açıklar.
-
-    /ozet eklendiğinde bu metin de güncellenmeli: notlar OpenAI'a gidecek.
-    """
+    """Hangi verinin neden tutulduğunu ve kime gittiğini açıklar."""
     await mesaj.answer(
         "🔒 Gizlilik\n\n"
         "Ne saklıyoruz: Telegram kullanıcı kimliğin (bir sayı) ve kalan kredin.\n"
         "Neden: Kredini takip edebilmek için.\n"
-        "Ne saklamıyoruz: Adın, mesajların ve ders notların.\n"
-        "Kiminle paylaşıyoruz: Bu sürümde kimseyle.\n\n"
+        "Ders notların: Özet hazırlanana kadar yalnızca bellekte durur, sonra "
+        "silinir. Diske ya da veritabanına yazılmaz.\n"
+        "Kötüye kullanımı önlemek için günlük özet sayın da geçici olarak "
+        "bellekte tutulur. Sınırı aşarsan kimlik numaran bot sahibinin "
+        "ekranında uyarı olarak görünür.\n\n"
+        "Kiminle paylaşıyoruz: \"Özetle\" düğmesine bastığında notun, özetlenmesi "
+        "için yurt dışındaki OpenAI şirketine gider. Adın ve kimliğin gönderilmez. "
+        "OpenAI bu veriyi varsayılan olarak model eğitiminde kullanmadığını, "
+        "kötüye kullanım denetimi için 30 güne kadar tutabildiğini belirtiyor.\n"
+        "Bu yüzden notunda ad, telefon, sağlık bilgisi gibi kişisel bilgiler "
+        "varsa göndermeden önce çıkar.\n\n"
         "Verini öğrenmek, düzelttirmek veya sildirmek için: "
         f"{ayarlar.ILETISIM or 'bot sahibine yaz'}"
     )
