@@ -20,9 +20,7 @@ from komutlar import genel
 
 def sahte_mesaj(kullanici_id):
     """Telegram mesajını taklit eder. answer() gönderilen cevabı hatırlar."""
-    return SimpleNamespace(
-        from_user=SimpleNamespace(id=kullanici_id), answer=AsyncMock()
-    )
+    return SimpleNamespace(from_user=SimpleNamespace(id=kullanici_id), answer=AsyncMock())
 
 
 def cevap(mesaj):

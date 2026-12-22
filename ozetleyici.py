@@ -109,8 +109,6 @@ async def ozetle(metin):
     toplam_maliyet += maliyet
 
     # Notun içeriğini değil, sadece sayıları yazıyoruz.
-    logging.info(
-        "Özet hazır: %d parça, yaklaşık %.4f $", len(parcalar), toplam_maliyet
-    )
+    logging.info("Özet hazır: %d parça, yaklaşık %.4f $", len(parcalar), toplam_maliyet)
     # Model yine de kalın yazı işareti koyarsa Telegram'da ** olarak görünmesin.
     return ozet.replace("**", "").strip()

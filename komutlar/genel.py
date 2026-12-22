@@ -44,7 +44,7 @@ async def start_komutu(mesaj: Message):
         "Nasıl kullanılır?\n"
         "1. /ozet yaz\n"
         "2. Notunu yapıştır ya da PDF / .txt dosyası gönder\n"
-        "3. \"Özetle\" düğmesine bas\n\n"
+        '3. "Özetle" düğmesine bas\n\n'
         "Diğer komutlar:\n"
         "/kredi - kalan kredini gösterir\n"
         "/iptal - gönderdiğin notu siler\n"
@@ -80,7 +80,7 @@ async def gizlilik_komutu(mesaj: Message):
         "Kötüye kullanımı önlemek için günlük özet sayın da geçici olarak "
         "bellekte tutulur. Sınırı aşarsan kimlik numaran bot sahibinin "
         "ekranında uyarı olarak görünür.\n\n"
-        "Kiminle paylaşıyoruz: \"Özetle\" düğmesine bastığında notun, özetlenmesi "
+        'Kiminle paylaşıyoruz: "Özetle" düğmesine bastığında notun, özetlenmesi '
         "için yurt dışındaki OpenAI şirketine gider. Adın ve kimliğin gönderilmez. "
         "OpenAI bu veriyi varsayılan olarak model eğitiminde kullanmadığını, "
         "kötüye kullanım denetimi için 30 güne kadar tutabildiğini belirtiyor.\n"

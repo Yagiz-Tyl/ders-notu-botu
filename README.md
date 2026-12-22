@@ -2,60 +2,76 @@
 
 Ders notlarını Türkçe maddeler halinde özetleyen, kredili Telegram botu.
 
-**Durum:** 1. adım (`/start`, `/kredi`, `/gizlilik`, veritabanı). Sırada: metin özeti, sonra PDF ve .txt.
+| Komut | Ne yapar |
+|---|---|
+| `/start` | Karşılar, ilk gelişte ücretsiz kredi verir |
+| `/ozet` | Yapıştırılan metni, PDF'i veya .txt dosyasını özetler (1 kredi) |
+| `/kredi` | Kalan krediyi gösterir |
+| `/iptal` | Gönderilen notu siler |
+| `/gizlilik` | Hangi verinin neden kullanıldığını anlatır |
+| `/sil` | Kullanıcının kaydını siler |
 
-## 1. BotFather'dan token al
+## Kurulum (Mac)
 
-1. Telegram'da mavi onay işaretli **@BotFather** hesabını aç, `/newbot` yaz.
-2. Botun görünen adını yaz, örneğin `Ders Notu Özeti`.
-3. Kullanıcı adını yaz. Benzersiz olmalı ve `bot` ile bitmeli, örneğin `ornek_ders_notu_bot`.
-4. BotFather sana uzun bir token verir. Bu token botun şifresidir, kimseyle paylaşma.
-   Yanlışlıkla paylaşırsan BotFather'a `/revoke` yazıp yenisini al.
+**1. Telegram token'ı.** Telegram'da mavi onaylı **@BotFather** hesabına `/newbot` yaz. Bir ad,
+sonra `bot` ile biten bir kullanıcı adı ver (örnek: `ornek_ders_notu_bot`). Sana verdiği uzun
+token botun şifresidir.
 
-## 2. Kurulum (Mac, Terminal)
+**2. OpenAI anahtarı.** https://platform.openai.com adresinde hesap aç, en az 5 $ yükle ve bir API
+anahtarı oluştur. Otomatik yükleme (auto recharge) kapalı kalsın; böylece yüklediğinden fazlası
+harcanmaz. Bu adımı atlarsan bot yine açılır, sadece `/ozet` çalışmaz.
 
-Python 3.11 ile 3.15 arası bir sürüm gerekir. Kontrol: `python3 --version`.
-Daha eskiyse https://www.python.org/downloads/ adresinden kur ve yeni bir Terminal aç.
-
-Proje klasörünün içindeyken:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp -n .env.example .env
-chmod 600 .env
-open -e .env
-```
-
-Açılan dosyada `BOT_TOKEN=` satırının sonuna token'ı yapıştır. `ILETISIM=` satırına kullanıcıların
-sana ulaşacağı adresi yaz (herkese görünür), sonra kaydet.
-
-## 3. Çalıştır
+**3. Çalıştır.** Terminal'de proje klasörüne girip şunu yaz:
 
 ```bash
-source .venv/bin/activate
-python bot.py
+bash baslat.sh
 ```
 
-Bot, Terminal açık kaldığı sürece çalışır. Durdurmak için `Ctrl+C`.
+İlk seferde `.env` dosyası açılır. `BOT_TOKEN=`, `OPENAI_API_KEY=` ve `ILETISIM=` satırlarını
+doldur, kaydet ve aynı komutu tekrar çalıştır. Durdurmak için `Ctrl+C`.
+
+Token'ı ve anahtarı kimseyle paylaşma. Sızarsa token için BotFather'da `/revoke`, anahtar için
+OpenAI panelinden silme yolunu kullan ve yenisini al.
+
+## Bir şey çalışmazsa
+
+Bot, sorunun türünü Terminal'e yazar:
+
+| Terminal'deki yazı | Anlamı |
+|---|---|
+| `Token geçersiz` | `.env` içindeki `BOT_TOKEN` yanlış |
+| `AuthenticationError` | `OPENAI_API_KEY` yanlış |
+| `RateLimitError` | OpenAI bakiyen bitmiş ya da çok hızlı istek gitmiş |
+| `APIConnectionError` | İnternet bağlantısı sorunu |
+
+Deneme sırasında kredin biterse `/sil`, sonra `/start` yazıp yeni kredi alabilirsin.
+
+## Dosyalar
+
+| Dosya | Görevi |
+|---|---|
+| `bot.py` | Botu başlatır |
+| `ayarlar.py` | `.env` dosyasını ve bütün sınırları okur |
+| `veritabani.py` | Kullanıcı kimliği ve kredi (SQLite) |
+| `komutlar/genel.py` | `/start`, `/kredi`, `/gizlilik`, `/sil` |
+| `komutlar/ozet.py` | `/ozet` akışı |
+| `ozetleyici.py` | Metni böler, OpenAI'a gönderir |
+| `dosya_okuyucu.py`, `pdf_ayikla.py` | PDF ve .txt'den metin çıkarır |
+| `sinirlar.py` | Günlük özet ve hız sınırları |
 
 ## Testler
 
+Telegram'a ve OpenAI'a bağlanmaz, ücret doğurmaz:
+
 ```bash
-python -m unittest discover testler
+.venv/bin/python -m unittest discover testler
 ```
 
 ## Saklanan veri
 
-`bot.db` içinde yalnızca Telegram kullanıcı kimliği ve kalan kredi tutulur.
-Mac diskinin şifreli olması için Sistem Ayarları > Gizlilik ve Güvenlik > FileVault açık olmalı.
-
-Silinmek isteyen kullanıcı için (12345 yerine onun kimliği):
-
-```bash
-sqlite3 bot.db "DELETE FROM kullanicilar WHERE kullanici_id = 12345;"
-```
+`bot.db` içinde yalnızca Telegram kullanıcı kimliği ve kalan kredi tutulur. Notlar özet hazırlanana
+kadar bellekte durur, diske yazılmaz. Mac diskinin şifreli olması için Sistem Ayarları > Gizlilik ve
+Güvenlik > FileVault açık olmalı.
 
 ## Lisans
 
