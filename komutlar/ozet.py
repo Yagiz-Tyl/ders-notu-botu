@@ -17,6 +17,7 @@ from aiogram.utils.chat_action import ChatActionSender
 
 import ayarlar
 import ozetleyici
+import sinirlar
 import veritabani
 from komutlar.genel import KREDI_BITTI
 
@@ -162,11 +163,16 @@ async def ozetle_dugmesi(dugme: CallbackQuery, state: FSMContext, bot: Bot):
     if kullanici_id in ozeti_hazirlananlar:
         await dugme.answer("Önceki özetin hâlâ hazırlanıyor.", show_alert=True)
         return
+    if engel := sinirlar.ozet_engeli(kullanici_id):
+        await dugme.answer(engel, show_alert=True)
+        return
     # Krediyi baştan ayırıyoruz ki aynı krediyle iki özet başlatılamasın.
     if not veritabani.kredi_harca(kullanici_id):
         await dugme.answer("Kredin kalmadı. 🙏", show_alert=True)
         return
 
+    # Başarısız denemeler de sayılır, çünkü onlar da OpenAI'da ücret doğurabilir.
+    sinirlar.gunluk_ozetler.arttir(kullanici_id)
     ozeti_hazirlananlar.add(kullanici_id)
     basarili = False
     try:

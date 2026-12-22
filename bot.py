@@ -11,6 +11,7 @@ from aiogram.types import BotCommand, ErrorEvent
 from aiogram.utils.token import TokenValidationError
 
 import ayarlar
+import sinirlar
 import veritabani
 from komutlar import genel, ozet
 
@@ -35,6 +36,9 @@ async def main():
     dispatcher = Dispatcher()
     # Sıra önemli: ozet.py'nin sonunda "diğer her şey" yakalayıcısı var.
     dispatcher.include_routers(genel.router, ozet.router)
+    # Hız sınırı hem mesajlarda hem düğmelerde, her şeyden önce çalışsın.
+    dispatcher.message.outer_middleware(sinirlar.HizSiniri())
+    dispatcher.callback_query.outer_middleware(sinirlar.HizSiniri())
     dispatcher.errors.register(beklenmeyen_hata)
 
     try:
