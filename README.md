@@ -2,6 +2,14 @@
 
 Ders notlarını Türkçe maddeler halinde özetleyen, kredili Telegram botu.
 
+1. Öğrenci notunu bota gönderir.
+2. Bot notu yapay zekâya (OpenAI) özetletir.
+3. Öğrenci özeti ve notla ilgili 3 çalışma sorusunu alır.
+
+Python ve aiogram ile yazıldı. Geliştirme aşamasında, henüz herkese açık bir bot adresi yok.
+
+## Komutlar
+
 | Komut | Ne yapar |
 |---|---|
 | `/start` | Karşılar, ilk gelişte ücretsiz kredi verir |
@@ -12,6 +20,9 @@ Ders notlarını Türkçe maddeler halinde özetleyen, kredili Telegram botu.
 | `/sil` | Kullanıcının kaydını siler |
 
 ## Kurulum (Mac)
+
+<details>
+<summary>Adımları göster</summary>
 
 **1. Telegram token'ı.** Telegram'da mavi onaylı **@BotFather** hesabına `/newbot` yaz. Bir ad,
 sonra `bot` ile biten bir kullanıcı adı ver (örnek: `ornek_ders_notu_bot`). Sana verdiği uzun
@@ -33,7 +44,12 @@ doldur, kaydet ve aynı komutu tekrar çalıştır. Durdurmak için `Ctrl+C`.
 Token'ı ve anahtarı kimseyle paylaşma. Sızarsa token için BotFather'da `/revoke`, anahtar için
 OpenAI panelinden silme yolunu kullan ve yenisini al.
 
-## Bir şey çalışmazsa
+Mac diskinin şifreli olması için Sistem Ayarları > Gizlilik ve Güvenlik > FileVault açık olmalı.
+
+</details>
+
+<details>
+<summary>Bir şey çalışmazsa</summary>
 
 Bot, sorunun türünü Terminal'e yazar:
 
@@ -46,7 +62,9 @@ Bot, sorunun türünü Terminal'e yazar:
 
 Deneme sırasında kredin biterse `/sil`, sonra `/start` yazıp yeni kredi alabilirsin.
 
-## Dosyalar
+</details>
+
+## Neyin nerede olduğu
 
 | Dosya | Görevi |
 |---|---|
@@ -58,22 +76,13 @@ Deneme sırasında kredin biterse `/sil`, sonra `/start` yazıp yeni kredi alabi
 | `ozetleyici.py` | Metni böler, OpenAI'a gönderir |
 | `dosya_okuyucu.py`, `pdf_ayikla.py` | PDF ve .txt'den metin çıkarır |
 | `sinirlar.py` | Günlük özet ve hız sınırları |
+| `testler/` | Otomatik testler: `.venv/bin/python -m unittest discover testler` |
 
-## Testler
+## Gizlilik
 
-Telegram'a ve OpenAI'a bağlanmaz, ücret doğurmaz:
-
-```bash
-.venv/bin/python -m unittest discover testler
-```
-
-## Saklanan veri
-
-`bot.db` içinde yalnızca Telegram kullanıcı kimliği ve kalan kredi tutulur. Notlar özet hazırlanana
-kadar bellekte durur, diske yazılmaz. Mac diskinin şifreli olması için Sistem Ayarları > Gizlilik ve
-Güvenlik > FileVault açık olmalı.
+Yalnızca Telegram kullanıcı kimliği ve kalan kredi saklanır. Notlar diske yazılmaz, özetlenmesi
+için OpenAI'a gönderilir.
 
 ## Lisans
 
-Tüm hakları saklıdır. Kod yalnızca incelenmek üzere herkese açıktır; izinsiz kopyalanamaz,
-dağıtılamaz veya kullanılamaz. Ayrıntılar: [LICENSE](LICENSE).
+Tüm hakları saklıdır, izinsiz kullanılamaz. Ayrıntılar: [LICENSE](LICENSE).
