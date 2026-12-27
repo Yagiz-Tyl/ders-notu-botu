@@ -2,6 +2,8 @@
 
 Ders notlarını Türkçe maddeler halinde özetleyen, kredili Telegram botu.
 
+> **English:** A Telegram bot that turns lecture notes (text, PDF or .txt) into short Turkish summaries with three study questions, using a simple credit system. Written in Python with aiogram and the OpenAI API.
+
 1. Öğrenci notunu bota gönderir.
 2. Bot notu yapay zekâya (OpenAI) özetletir.
 3. Öğrenci özeti ve notla ilgili 3 çalışma sorusunu alır.
