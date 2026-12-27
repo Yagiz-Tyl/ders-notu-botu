@@ -86,3 +86,5 @@ için OpenAI'a gönderilir.
 ## Lisans
 
 Tüm hakları saklıdır, izinsiz kullanılamaz. Ayrıntılar: [LICENSE](LICENSE).
+
+İletişim: yagizztuylu@gmail.com
